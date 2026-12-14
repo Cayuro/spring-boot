@@ -1,0 +1,19 @@
+# DEV: servidor de desarrollo compartido. La contraseña NUNCA se escribe aquí: llega por variable de entorno.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://dev-db.internal:5432/gymcrm_dev}
+    username: ${DB_USERNAME:gym_dev}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    com.epam.gymcrm: DEBUG
+
+management:
+  endpoint:
+    health:
+      show-details: always

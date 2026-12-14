@@ -1,0 +1,19 @@
+# LOCAL: tu máquina + docker compose (PostgreSQL en localhost:5432). Valores por defecto cómodos, sin secretos reales.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/gymcrm}
+    username: ${DB_USERNAME:gym}
+    password: ${DB_PASSWORD:gym}
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    show-sql: true
+
+logging:
+  level:
+    com.epam.gymcrm: DEBUG
+
+management:
+  endpoint:
+    health:
+      show-details: always

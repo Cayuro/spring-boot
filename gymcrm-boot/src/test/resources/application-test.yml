@@ -1,0 +1,21 @@
+# TEST: H2 en memoria (modo PostgreSQL). Flyway crea el mismo esquema que en producción.
+# Se activa con @ActiveProfiles("test") en cada test de integración.
+spring:
+  datasource:
+    url: jdbc:h2:mem:gymcrm;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+logging:
+  level:
+    com.epam.gymcrm: INFO
+
+management:
+  endpoint:
+    health:
+      show-details: always

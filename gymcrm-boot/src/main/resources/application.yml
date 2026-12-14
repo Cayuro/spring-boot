@@ -1,0 +1,71 @@
+# =====================================================================================
+# application.yml = base configuration shared across all environments.
+# Each profile (application-local|dev|stg|prod.yml) adds or overrides only what differs.
+# Activate with: SPRING_PROFILES_ACTIVE=dev (or --spring.profiles.active=dev). Default: local.
+# =====================================================================================
+spring:
+  application:
+    name: gym-crm
+  profiles:
+    default: local              # applies only if no profile is explicitly active
+
+  jpa:
+    open-in-view: false         # disable open-session-in-view anti-pattern
+    hibernate:
+      ddl-auto: validate        # Hibernate only validates the schema; Flyway creates it
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true               # runs db/migration/V*.sql on startup before JPA initializes
+    locations: classpath:db/migration
+
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true   # unknown JSON fields -> 400
+    serialization:
+      write-dates-as-timestamps: false   # LocalDate -> ISO-8601 ("2025-06-30")
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+
+# Logging: includes transactionId placed in MDC by TransactionIdFilter
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] [tx=%X{transactionId:-none}] %-5level %logger{36} - %msg%n"
+  level:
+    root: INFO
+
+# springdoc: Swagger UI at /swagger-ui/index.html and OpenAPI spec at /v3/api-docs
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+    display-request-duration: true
+  api-docs:
+    path: /v3/api-docs
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true           # /actuator/health/liveness and /readiness (Kubernetes)
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+# Custom application property (read by DatabaseLatencyHealthIndicator)
+gymcrm:
+  health:
+    db-latency-threshold-ms: 500

@@ -1,0 +1,9 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: gymcrm
+      POSTGRES_USER: gym
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-gym}
+    ports:
+      - "5432:5432"

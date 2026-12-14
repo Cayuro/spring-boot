@@ -1,0 +1,27 @@
+# PROD: sin valores por defecto para URL/usuario/contraseña. Si falta la variable, la app NO arranca (mejor que apuntar
+# por error a otra base). Swagger y detalles de health ocultos.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 30
+      connection-timeout: 10000
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    com.epam.gymcrm: INFO
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+management:
+  endpoint:
+    health:
+      show-details: never

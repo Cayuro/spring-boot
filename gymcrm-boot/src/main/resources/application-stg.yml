@@ -1,0 +1,19 @@
+# STG (staging): réplica casi idéntica a producción, con su propia base de datos.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://stg-db.internal:5432/gymcrm_stg}
+    username: ${DB_USERNAME:gym_stg}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 20
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    com.epam.gymcrm: INFO
+
+management:
+  endpoint:
+    health:
+      show-details: when-authorized
