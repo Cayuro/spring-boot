@@ -1,34 +1,26 @@
-# Gym CRM (Spring MVC + Hibernate)
+# Gym CRM (Spring Boot 3.5 · Java 17)
+
+Guía didáctica de la migración: [`docs/GUIA-MIGRACION-SPRING-BOOT.md`](docs/GUIA-MIGRACION-SPRING-BOOT.md)
 
 ## Requisitos
-- Java 17
-- Maven 3.9+
+- Java 17, Maven 3.9+, Docker (para PostgreSQL local)
 
-## 1. Configurar contraseña de base de datos
-Exporta la contraseña de Supabase en tu terminal:
-
+## Ejecutar
 ```bash
-export DB_PASSWORD="tu_password"
+docker compose up -d            # PostgreSQL en localhost:5432 (gymcrm / gym / gym)
+mvn clean verify                # tests (H2) + JaCoCo >= 80 %
+mvn spring-boot:run             # perfil "local" por defecto
 ```
+Otros entornos: `SPRING_PROFILES_ACTIVE=dev|stg|prod` y variables `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`.
 
-## 2. Ejecutar tests (H2 en memoria + cobertura JaCoCo)
-```bash
-mvn clean verify
-```
+## URLs
+| | |
+|---|---|
+| Swagger UI | http://localhost:8080/swagger-ui/index.html |
+| OpenAPI | http://localhost:8080/v3/api-docs |
+| Health | http://localhost:8080/actuator/health |
+| Prometheus | http://localhost:8080/actuator/prometheus |
 
-## 3. Levantar la aplicación (Tomcat embebido en el puerto 8080)
-```bash
-mvn compile exec:java
-```
+Los endpoints protegidos usan **HTTP Basic** (botón *Authorize* en Swagger UI).
 
-> También puedes ejecutar directamente el método `main` de `src/main/java/app/Application.java` desde tu IDE configurando la variable de entorno `DB_PASSWORD`.
-
-## 4. Probar la API con Swagger UI
-Con la aplicación corriendo, abre en tu navegador:
-- **Swagger UI**: `http://localhost:8080/swagger-ui`
-- **OpenAPI Spec**: `http://localhost:8080/openapi.yaml`
-
-> Los endpoints protegidos usan **HTTP Basic Auth**. En Swagger UI haz clic en **Authorize** e ingresa tu `username` y `password` una sola vez.
-
-## 5. Cargar datos de prueba (opcional, una sola vez)
-Ejecuta `db/seed/seed_demo.sql` en el **SQL Editor** de Supabase (o con `psql`). Es idempotente: aunque se ejecute varias veces, solo inserta los datos una vez.
+Datos de prueba opcionales: `db/seed/seed_demo.sql`.
