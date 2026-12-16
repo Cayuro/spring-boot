@@ -17,7 +17,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * Comprueba que springdoc genera el contrato desde el CÓDIGO (controllers + DTO), sin openapi.yaml manual.
+ * Verifies that springdoc generates the OpenAPI contract from CODE (controllers + DTOs), without a manual openapi.yaml.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -51,7 +51,7 @@ class OpenApiDocumentationTest {
     void dtoRecordsBecomeSchemasWithValidationAndDescriptions() throws Exception {
         JsonNode schema = apiDocs().at("/components/schemas/TraineeRegistrationRequest");
         assertTrue(schema.get("required").toString().contains("firstName"));
-        assertEquals("Ada", schema.at("/properties/firstName/example").asText());
+        assertEquals("Juanes", schema.at("/properties/firstName/example").asText());
         assertEquals("date", schema.at("/properties/dateOfBirth/format").asText());
     }
 
@@ -62,6 +62,24 @@ class OpenApiDocumentationTest {
         assertEquals("#/components/schemas/ErrorResponse",
                 docs.at("/paths/~1api~1v1~1auth~1login/get/responses/401/content/application~1json/schema/$ref")
                         .asText());
+        assertEquals("#/components/schemas/ErrorResponse",
+                docs.at("/paths/~1api~1v1~1trainees~1{username}~1trainings/get/responses/400/content/application~1json/schema/$ref")
+                        .asText());
+        assertEquals(400,
+                docs.at("/paths/~1api~1v1~1trainees~1{username}~1trainings/get/responses/400/content/application~1json/example/status")
+                        .asInt());
+        assertEquals("Bad Request",
+                docs.at("/paths/~1api~1v1~1trainees~1{username}~1trainings/get/responses/400/content/application~1json/example/error")
+                        .asText());
+        assertEquals("#/components/schemas/ErrorResponse",
+                docs.at("/paths/~1api~1v1~1trainees~1{username}~1trainings/get/responses/401/content/application~1json/schema/$ref")
+                        .asText());
+        assertEquals("#/components/schemas/ErrorResponse",
+                docs.at("/paths/~1api~1v1~1trainees~1{username}~1trainings/get/responses/403/content/application~1json/schema/$ref")
+                        .asText());
+        assertEquals(403,
+                docs.at("/paths/~1api~1v1~1trainees~1{username}~1trainings/get/responses/403/content/application~1json/example/status")
+                        .asInt());
     }
 
     @Test

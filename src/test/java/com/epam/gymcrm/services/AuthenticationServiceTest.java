@@ -27,7 +27,7 @@ class AuthenticationServiceTest {
 
     private User user() {
         User user = new User();
-        user.setUserName("Ada.Lovelace");
+        user.setUserName("Juanes.Gomez");
         user.setPassword("secret12345");
         return user;
     }
@@ -46,17 +46,17 @@ class AuthenticationServiceTest {
 
     @Test
     void authenticateTrainee_correctCredentials_passes() {
-        when(traineeDao.findByUserName("Ada.Lovelace")).thenReturn(Optional.of(traineeWithUser()));
+        when(traineeDao.findByUserName("Juanes.Gomez")).thenReturn(Optional.of(traineeWithUser()));
 
-        assertDoesNotThrow(() -> service.authenticateTrainee(new Credentials("Ada.Lovelace", "secret12345")));
+        assertDoesNotThrow(() -> service.authenticateTrainee(new Credentials("Juanes.Gomez", "secret12345")));
     }
 
     @Test
     void authenticateTrainee_wrongPassword_throws() {
-        when(traineeDao.findByUserName("Ada.Lovelace")).thenReturn(Optional.of(traineeWithUser()));
+        when(traineeDao.findByUserName("Juanes.Gomez")).thenReturn(Optional.of(traineeWithUser()));
 
         assertThrows(SecurityException.class,
-                () -> service.authenticateTrainee(new Credentials("Ada.Lovelace", "wrong")));
+                () -> service.authenticateTrainee(new Credentials("Juanes.Gomez", "wrong")));
     }
 
     @Test
@@ -68,26 +68,26 @@ class AuthenticationServiceTest {
 
     @Test
     void authenticateTrainee_nullPasswordOrNullCredentials_throws() {
-        when(traineeDao.findByUserName("Ada.Lovelace")).thenReturn(Optional.of(traineeWithUser()));
+        when(traineeDao.findByUserName("Juanes.Gomez")).thenReturn(Optional.of(traineeWithUser()));
 
         assertThrows(SecurityException.class,
-                () -> service.authenticateTrainee(new Credentials("Ada.Lovelace", null)));
+                () -> service.authenticateTrainee(new Credentials("Juanes.Gomez", null)));
         assertThrows(SecurityException.class, () -> service.authenticateTrainee(null));
     }
 
     @Test
     void authenticateTrainer_correctCredentials_passes() {
-        when(trainerDao.findByUserName("Ada.Lovelace")).thenReturn(Optional.of(trainerWithUser()));
+        when(trainerDao.findByUserName("Juanes.Gomez")).thenReturn(Optional.of(trainerWithUser()));
 
-        assertDoesNotThrow(() -> service.authenticateTrainer(new Credentials("Ada.Lovelace", "secret12345")));
+        assertDoesNotThrow(() -> service.authenticateTrainer(new Credentials("Juanes.Gomez", "secret12345")));
     }
 
     @Test
     void authenticateTrainer_userIsNotATrainer_throws() {
-        when(trainerDao.findByUserName("Ada.Lovelace")).thenReturn(Optional.empty());
+        when(trainerDao.findByUserName("Juanes.Gomez")).thenReturn(Optional.empty());
 
         assertThrows(SecurityException.class,
-                () -> service.authenticateTrainer(new Credentials("Ada.Lovelace", "secret12345")));
+                () -> service.authenticateTrainer(new Credentials("Juanes.Gomez", "secret12345")));
     }
 
     @Test

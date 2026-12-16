@@ -84,7 +84,7 @@ class TrainerDaoTest {
         trainerDao.create(assigned);
         trainerDao.create(free);
         Trainee trainee = TestData.trainee("Dao", "Student", "dao.student");
-        trainee.getTrainers().add(assigned); // Trainee es el lado dueño de la relacion N:M
+        trainee.getTrainers().add(assigned); // Trainee is the owning side of the N:M relationship
         traineeDao.createTrainee(trainee);
         em.flush();
         em.clear();
@@ -123,12 +123,13 @@ class TrainerDaoTest {
 
     @Test
     void update_withoutIdOrUnknownId_throws() {
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(org.springframework.dao.InvalidDataAccessApiUsageException.class,
                 () -> trainerDao.update(TestData.trainer("Dao", "NoId", "dao.coach.noid", yoga)));
 
         Trainer unknown = TestData.trainer("Dao", "Unknown", "dao.coach.unknown", yoga);
         ReflectionTestUtils.setField(unknown, "id", -5L);
-        assertThrows(IllegalArgumentException.class, () -> trainerDao.update(unknown));
+        assertThrows(org.springframework.dao.InvalidDataAccessApiUsageException.class,
+                () -> trainerDao.update(unknown));
     }
 
     @Test

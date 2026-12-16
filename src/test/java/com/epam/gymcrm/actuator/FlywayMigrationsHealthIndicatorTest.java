@@ -28,11 +28,12 @@ class FlywayMigrationsHealthIndicatorTest {
 
     @Test
     void upWhenEverythingIsApplied() {
+        MigrationInfo v1 = migration("1", MigrationState.SUCCESS);
         MigrationInfo v2 = migration("2", MigrationState.SUCCESS);
         when(flyway.info()).thenReturn(info);
         when(info.current()).thenReturn(v2);
         when(info.pending()).thenReturn(new MigrationInfo[0]);
-        when(info.all()).thenReturn(new MigrationInfo[]{migration("1", MigrationState.SUCCESS), v2});
+        when(info.all()).thenReturn(new MigrationInfo[]{v1, v2});
 
         Health health = indicator.health();
 

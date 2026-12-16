@@ -39,8 +39,8 @@ class TrainingDaoTest {
     @PersistenceContext
     private EntityManager em;
 
-    private Training basics; // enero, STRENGTH, con Marta
-    private Training flow;   // marzo, YOGA, con Lena
+    private Training basics; // January, STRENGTH, with Marta
+    private Training flow;   // March, YOGA, with Lena
 
     @BeforeEach
     void setUp() {
@@ -52,7 +52,7 @@ class TrainingDaoTest {
         traineeDao.createTrainee(trainee);
         trainerDao.create(marta);
         trainerDao.create(lena);
-        // se crean en orden inverso a proposito: el resultado debe salir ordenado por fecha
+        // Created in reverse order on purpose: results must be sorted by date
         flow = TestData.training(trainee, lena, yoga, "Flow", LocalDate.of(2026, 3, 10), 45);
         basics = TestData.training(trainee, marta, strength, "Basics", LocalDate.of(2026, 1, 10), 60);
         trainingDao.create(flow);
@@ -79,7 +79,7 @@ class TrainingDaoTest {
                 new TrainingSearchCriteria(LocalDate.of(2026, 2, 1), null, null, null))));
         assertEquals(List.of("Basics"), names(trainingDao.findByTraineeUserName("dao.tr.student",
                 new TrainingSearchCriteria(null, LocalDate.of(2026, 2, 1), null, null))));
-        // los limites son inclusivos
+        // Bounds are inclusive
         assertEquals(List.of("Basics"), names(trainingDao.findByTraineeUserName("dao.tr.student",
                 new TrainingSearchCriteria(LocalDate.of(2026, 1, 10), LocalDate.of(2026, 1, 10), null, null))));
     }
@@ -118,7 +118,7 @@ class TrainingDaoTest {
 
     @Test
     void findByTrainer_ignoresTheTrainingTypeFilter() {
-        // el enunciado solo pide fechas y nombre del trainee para el trainer
+        // Specification only requires date range and trainee name for trainer trainings
         assertEquals(List.of("Basics"), names(trainingDao.findByTrainerUserName("dao.tr.marta",
                 new TrainingSearchCriteria(null, null, null, "YOGA"))));
     }

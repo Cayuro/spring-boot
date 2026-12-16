@@ -8,18 +8,18 @@ import java.time.LocalDate;
 @Schema(description = "New values for a trainee profile")
 public record UpdateTraineeRequest(
         @NotBlank(message = "Username is required")
-        @Schema(description = "Must match the username in the path", example = "Ada.Lovelace")
+        @Schema(description = "Must match the username in the path", example = "Juanes.Gomez")
         String username,
 
         @NotBlank(message = "First name is required")
-        @Schema(description = "First name", example = "Ada")
+        @Schema(description = "First name", example = "Juanes")
         String firstName,
 
         @NotBlank(message = "Last name is required")
-        @Schema(description = "Last name", example = "Lovelace")
+        @Schema(description = "Last name", example = "Gomez")
         String lastName,
 
-        @Schema(description = "Date of birth (ISO-8601)", example = "1995-12-10")
+        @Schema(description = "Date of birth (ISO-8601)", example = "2000-08-18")
         LocalDate dateOfBirth,
 
         @Schema(description = "Postal address", example = "12 Main Street")

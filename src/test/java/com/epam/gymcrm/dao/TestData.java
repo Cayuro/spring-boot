@@ -9,8 +9,8 @@ import com.epam.gymcrm.models.User;
 import java.time.LocalDate;
 
 /**
- * Fabrica de entidades para los tests de DAO. Los DAOs NO generan username ni password
- * (eso lo hace el servicio), asi que aqui se los damos a mano.
+ * Entity factory for DAO tests. DAOs do not generate usernames or passwords
+ * (that is handled by the service layer), so they are provided explicitly here.
  */
 final class TestData {
 

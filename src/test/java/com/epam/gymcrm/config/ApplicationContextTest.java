@@ -21,8 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Prueba de integración: Spring Boot arranca de verdad (autoconfiguración + perfil "test" con H2) y todo
- * queda cableado. Sustituye al antiguo @SpringJUnitConfig(ApplicationConfig.class).
+ * Integration test: boots Spring Boot (auto-configuration + "test" profile with H2) and verifies
+ * all layers are wired. Replaces the old @SpringJUnitConfig(ApplicationConfig.class).
  */
 @SpringBootTest
 @ActiveProfiles("test")

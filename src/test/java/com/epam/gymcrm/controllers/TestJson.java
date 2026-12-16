@@ -6,8 +6,8 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 
 /**
- * Los tests de controller "standalone" no levantan Spring Boot, así que no reciben el ObjectMapper
- * configurado por application.yml. Este helper reproduce esa misma configuración (spring.jackson.*).
+ * Standalone controller tests do not boot Spring Boot, so they do not receive the ObjectMapper
+ * configured by application.yml. This helper reproduces the same spring.jackson.* settings.
  */
 final class TestJson {
 

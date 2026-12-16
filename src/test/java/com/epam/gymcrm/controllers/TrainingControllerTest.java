@@ -60,12 +60,12 @@ class TrainingControllerTest {
         when(facade.getTrainingTypes()).thenReturn(List.of(new TrainingType("STRENGTH"), new TrainingType("YOGA")));
 
         mockMvc.perform(get("/api/v1/training-types")
-                        .header(HttpHeaders.AUTHORIZATION, basic("Grace.Hopper", "pass")))
+                        .header(HttpHeaders.AUTHORIZATION, basic("Sebastian.Bejarano", "pass")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].trainingType").value("STRENGTH"))
                 .andExpect(jsonPath("$[1].trainingType").value("YOGA"));
 
-        verify(facade).login(new Credentials("Grace.Hopper", "pass"));
+        verify(facade).login(new Credentials("Sebastian.Bejarano", "pass"));
     }
 
     @Test
@@ -77,53 +77,53 @@ class TrainingControllerTest {
     @Test
     void addTraining_returns200() throws Exception {
         User u = new User();
-        u.setUserName("Grace.Hopper");
+        u.setUserName("Sebastian.Bejarano");
         Trainer trainer = new Trainer();
         trainer.setUser(u);
         trainer.setSpecialization(new TrainingType("STRENGTH"));
 
-        when(facade.selectTrainer(new Credentials("Grace.Hopper", "pass"), "Grace.Hopper")).thenReturn(trainer);
+        when(facade.selectTrainer(new Credentials("Sebastian.Bejarano", "pass"), "Sebastian.Bejarano")).thenReturn(trainer);
 
         String body = """
                 {
-                  "traineeUsername":"Ada.Lovelace",
-                  "trainerUsername":"Grace.Hopper",
+                  "traineeUsername":"Juanes.Gomez",
+                  "trainerUsername":"Sebastian.Bejarano",
                   "trainingName":"Strength 101",
                   "trainingDate":"2026-12-06",
                   "trainingDuration":60
                 }
                 """;
         mockMvc.perform(post("/api/v1/trainings")
-                        .header(HttpHeaders.AUTHORIZATION, basic("Grace.Hopper", "pass"))
+                        .header(HttpHeaders.AUTHORIZATION, basic("Sebastian.Bejarano", "pass"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk());
 
-        verify(facade).addTraining(eq(new Credentials("Grace.Hopper", "pass")), any());
+        verify(facade).addTraining(eq(new Credentials("Sebastian.Bejarano", "pass")), any());
     }
 
     @Test
     void addTraining_returns404WhenTraineeMissing() throws Exception {
         User u = new User();
-        u.setUserName("Grace.Hopper");
+        u.setUserName("Sebastian.Bejarano");
         Trainer trainer = new Trainer();
         trainer.setUser(u);
         trainer.setSpecialization(new TrainingType("STRENGTH"));
 
-        when(facade.selectTrainer(any(), eq("Grace.Hopper"))).thenReturn(trainer);
+        when(facade.selectTrainer(any(), eq("Sebastian.Bejarano"))).thenReturn(trainer);
         when(facade.addTraining(any(), any())).thenThrow(new NotFoundException("Trainee not found"));
 
         String body = """
                 {
                   "traineeUsername":"Ghost.User",
-                  "trainerUsername":"Grace.Hopper",
+                  "trainerUsername":"Sebastian.Bejarano",
                   "trainingName":"Strength 101",
                   "trainingDate":"2026-12-06",
                   "trainingDuration":60
                 }
                 """;
         mockMvc.perform(post("/api/v1/trainings")
-                        .header(HttpHeaders.AUTHORIZATION, basic("Grace.Hopper", "pass"))
+                        .header(HttpHeaders.AUTHORIZATION, basic("Sebastian.Bejarano", "pass"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isNotFound());

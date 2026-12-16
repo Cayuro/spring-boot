@@ -1,4 +1,4 @@
-# DEV: servidor de desarrollo compartido. La contraseña NUNCA se escribe aquí: llega por variable de entorno.
+# DEV: shared development server. The password is NEVER hardcoded here: it comes from an environment variable.
 spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://dev-db.internal:5432/gymcrm_dev}

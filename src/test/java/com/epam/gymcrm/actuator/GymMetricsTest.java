@@ -43,7 +43,7 @@ class GymMetricsTest {
         GymInventoryMetrics inventory = new GymInventoryMetrics(registry);
         inventory.setEntityManager(em);
 
-        assertEquals(7.0, registry.get("gymcrm.trainees.total").gauge().value());
+        assertEquals(7.0, registry.get("gymcrm.trainees").gauge().value());
         assertEquals(7.0, registry.get("gymcrm.users.active").gauge().value());
     }
 
@@ -55,6 +55,6 @@ class GymMetricsTest {
         GymInventoryMetrics inventory = new GymInventoryMetrics(registry);
         inventory.setEntityManager(em);
 
-        assertTrue(Double.isNaN(registry.get("gymcrm.trainers.total").gauge().value()));
+        assertTrue(Double.isNaN(registry.get("gymcrm.trainers").gauge().value()));
     }
 }

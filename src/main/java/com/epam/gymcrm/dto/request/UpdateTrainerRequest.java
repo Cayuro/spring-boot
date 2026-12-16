@@ -7,15 +7,15 @@ import jakarta.validation.constraints.NotNull;
 @Schema(description = "New values for a trainer profile")
 public record UpdateTrainerRequest(
         @NotBlank(message = "Username is required")
-        @Schema(description = "Must match the username in the path", example = "Grace.Hopper")
+        @Schema(description = "Must match the username in the path", example = "Sebastian.Bejarano")
         String username,
 
         @NotBlank(message = "First name is required")
-        @Schema(description = "First name", example = "Grace")
+        @Schema(description = "First name", example = "Sebastian")
         String firstName,
 
         @NotBlank(message = "Last name is required")
-        @Schema(description = "Last name", example = "Hopper")
+        @Schema(description = "Last name", example = "Bejarano")
         String lastName,
 
         @Schema(description = "Specialization (read-only: ignored on update)", example = "STRENGTH")

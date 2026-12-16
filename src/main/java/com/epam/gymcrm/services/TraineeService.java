@@ -54,7 +54,7 @@ public class TraineeService {
         this.authenticationService = authenticationService;
     }
 
-    // 2. Create Trainee profile (sin autenticación)
+    // 2. Create Trainee profile (no authentication required)
     @Transactional
     public Trainee createTrainee(Trainee trainee) {
         validateTrainee(trainee);
@@ -101,17 +101,18 @@ public class TraineeService {
     public Trainee updateTrainee(Credentials credentials, Trainee data) {
         authenticationService.authenticateTrainee(credentials);
         validateTrainee(data);
-        // Con Hibernate se modifica la entidad gestionada; el commit hace el UPDATE
+        // With Hibernate, modifying the managed entity triggers the UPDATE on commit
         Trainee existing = findByUserName(credentials.userName());
         existing.getUser().setFirstName(data.getUser().getFirstName().trim());
         existing.getUser().setLastName(data.getUser().getLastName().trim());
+        existing.getUser().setActive(data.getUser().isActive());
         existing.setDateOfBirth(data.getDateOfBirth());
         existing.setAddress(data.getAddress());
         LOGGER.debug("Updating trainee {}", credentials.userName());
         return traineeDao.updateTrainee(existing);
     }
 
-    // 11. Activate/De-activate trainee (no idempotente: cada llamada invierte el estado)
+    // 11. Activate/De-activate trainee (non-idempotent: each call toggles the state)
     @Transactional
     public boolean toggleActive(Credentials credentials) {
         authenticationService.authenticateTrainee(credentials);
@@ -121,16 +122,21 @@ public class TraineeService {
         return user.isActive();
     }
 
-    // Activate/De-activate con estado explícito (para PATCH REST)
+    // Activate/De-activate with explicit state (for REST PATCH, non-idempotent)
     @Transactional
     public void setActive(Credentials credentials, String userName, boolean active) {
         authenticationService.authenticateTrainee(credentials);
         User user = findByUserName(userName).getUser();
+        if (user.isActive() == active) {
+            String state = active ? "active" : "inactive";
+            LOGGER.warn("Trainee {} is already {}", user.getUserName(), state);
+            throw new IllegalStateException("Trainee " + user.getUserName() + " is already " + state);
+        }
         user.setActive(active);
         LOGGER.info("Trainee {} active={}", user.getUserName(), user.isActive());
     }
 
-    // 13. Delete trainee profile by username (hard delete + trainings en cascada)
+    // 13. Delete trainee profile by username (hard delete + cascading trainings)
     @Transactional
     public void deleteTrainee(Credentials credentials, String userName) {
         authenticationService.authenticateTrainee(credentials);
@@ -174,7 +180,7 @@ public class TraineeService {
         return new HashSet<>(found);
     }
 
-    // Métodos de la base anterior, sin cambios de firma salvo el tipo del id
+    // Legacy methods kept for backwards compatibility (only the id type changed)
     @Transactional(readOnly = true)
     public Trainee selectTrainee(Long traineeId) {
         Trainee trainee = traineeDao.findById(traineeId).orElseThrow(() -> {

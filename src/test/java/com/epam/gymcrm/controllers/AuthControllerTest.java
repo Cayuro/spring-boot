@@ -50,10 +50,10 @@ class AuthControllerTest {
     @Test
     void login_returns200WhenValid() throws Exception {
         mockMvc.perform(get("/api/v1/auth/login")
-                        .header(HttpHeaders.AUTHORIZATION, basic("Ada.Lovelace", "pass123")))
+                        .header(HttpHeaders.AUTHORIZATION, basic("Juanes.Gomez", "pass123")))
                 .andExpect(status().isOk());
 
-        verify(facade).login(new Credentials("Ada.Lovelace", "pass123"));
+        verify(facade).login(new Credentials("Juanes.Gomez", "pass123"));
     }
 
     @Test
@@ -61,21 +61,21 @@ class AuthControllerTest {
         doThrow(new SecurityException("Invalid")).when(facade).login(any());
 
         mockMvc.perform(get("/api/v1/auth/login")
-                        .header(HttpHeaders.AUTHORIZATION, basic("Ada.Lovelace", "wrong")))
+                        .header(HttpHeaders.AUTHORIZATION, basic("Juanes.Gomez", "wrong")))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     void changePassword_returns200WhenValid() throws Exception {
         String body = """
-                {"username":"Ada.Lovelace","oldPassword":"old","newPassword":"new"}
+                {"username":"Juanes.Gomez","oldPassword":"old","newPassword":"new"}
                 """;
         mockMvc.perform(put("/api/v1/auth/password")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk());
 
-        verify(facade).changePassword(new Credentials("Ada.Lovelace", "old"), "new");
+        verify(facade).changePassword(new Credentials("Juanes.Gomez", "old"), "new");
     }
 
     @Test

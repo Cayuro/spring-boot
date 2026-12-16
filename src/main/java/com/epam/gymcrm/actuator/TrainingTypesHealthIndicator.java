@@ -8,9 +8,9 @@ import org.springframework.boot.actuate.health.HealthIndicator;
 import org.springframework.stereotype.Component;
 
 /**
- * Salud de los DATOS: la API no puede registrar trainers si la tabla training_type (sembrada por la
- * migración V2) está vacía. Aparece en /actuator/health como componente "trainingTypes"
- * (el nombre sale del nombre del bean quitando el sufijo HealthIndicator).
+ * Data health indicator: the API cannot register trainers if the training_type table (seeded by
+ * migration V2) is empty. Exposed in /actuator/health as "trainingTypes"
+ * (derived from the bean name without the HealthIndicator suffix).
  */
 @Component
 public class TrainingTypesHealthIndicator implements HealthIndicator {

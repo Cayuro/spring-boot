@@ -22,7 +22,7 @@ public class TraineeDao {
     }
 
     public void createTrainee(Trainee trainee) {
-        entityManager.persist(trainee);   // cascade ALL guarda también el User
+        entityManager.persist(trainee);   // cascade ALL also persists the User
         LOGGER.debug("Created Trainee with ID: {}", trainee.getId());
     }
 
@@ -42,7 +42,7 @@ public class TraineeDao {
             LOGGER.warn("Trainee with ID: {} does not exist. Delete skipped.", traineeId);
             return false;
         }
-        entityManager.remove(trainee);    // cascade: borra el User y sus Trainings
+        entityManager.remove(trainee);    // cascade removes the User and its Trainings
         LOGGER.debug("Deleted Trainee with ID: {}", traineeId);
         return true;
     }
@@ -55,7 +55,13 @@ public class TraineeDao {
     public Optional<Trainee> findByUserName(String userName) {
         LOGGER.debug("Finding Trainee with username: {}", userName);
         return entityManager.createQuery(
-                        "select t from Trainee t where t.user.userName = :userName", Trainee.class)
+                        "select distinct t from Trainee t "
+                                + "left join fetch t.user "
+                                + "left join fetch t.trainers tr "
+                                + "left join fetch tr.user "
+                                + "left join fetch tr.specialization "
+                                + "where t.user.userName = :userName",
+                        Trainee.class)
                 .setParameter("userName", userName)
                 .getResultStream().findFirst();
     }

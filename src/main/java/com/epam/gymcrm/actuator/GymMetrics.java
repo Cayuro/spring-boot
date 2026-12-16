@@ -5,13 +5,13 @@ import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.stereotype.Component;
 
 /**
- * Métricas de NEGOCIO (contadores). Micrometer las registra en el MeterRegistry de Boot y, gracias a
- * micrometer-registry-prometheus, salen en /actuator/prometheus, p. ej.:
+ * Business metrics (counters). Micrometer registers them in Spring Boot's MeterRegistry and
+ * micrometer-registry-prometheus exposes them at /actuator/prometheus, e.g.:
  *   gymcrm_profiles_registered_total{type="trainee"} 3.0
  *   gymcrm_auth_failures_total 1.0
  *
- * Los contadores se crean UNA vez en el constructor (registrar un meter en cada llamada funciona pero
- * hace una búsqueda en el registro cada vez).
+ * Counters are created ONCE in the constructor (registering a meter on every call works,
+ * but performs a registry lookup each time).
  */
 @Component
 public class GymMetrics {

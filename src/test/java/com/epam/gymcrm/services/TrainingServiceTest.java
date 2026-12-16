@@ -35,7 +35,7 @@ class TrainingServiceTest {
     private final Credentials trainerCredentials = new Credentials("Morgan.Lee", "secret12345");
 
     private NewTrainingRequest validRequest() {
-        return new NewTrainingRequest("Ada.Lovelace", "  Strength Basics ", "STRENGTH", LocalDate.of(2026, 1, 15), 60);
+        return new NewTrainingRequest("Juanes.Gomez", "  Strength Basics ", "STRENGTH", LocalDate.of(2026, 1, 15), 60);
     }
 
     private Trainer trainer() {
@@ -50,7 +50,7 @@ class TrainingServiceTest {
         Trainee trainee = new Trainee();
         TrainingType type = new TrainingType("STRENGTH");
         when(trainerDao.findByUserName("Morgan.Lee")).thenReturn(Optional.of(trainer));
-        when(traineeDao.findByUserName("Ada.Lovelace")).thenReturn(Optional.of(trainee));
+        when(traineeDao.findByUserName("Juanes.Gomez")).thenReturn(Optional.of(trainee));
         when(trainingTypeDao.findByName("STRENGTH")).thenReturn(Optional.of(type));
 
         Training training = trainingService.createTraining(trainerCredentials, validRequest());
@@ -76,12 +76,12 @@ class TrainingServiceTest {
     @Test
     void createTraining_invalidRequest_throwsAndDoesNotSave() {
         List<NewTrainingRequest> invalid = List.of(
-                new NewTrainingRequest("Ada.Lovelace", " ", "STRENGTH", LocalDate.now(), 60),
+                new NewTrainingRequest("Juanes.Gomez", " ", "STRENGTH", LocalDate.now(), 60),
                 new NewTrainingRequest(" ", "Basics", "STRENGTH", LocalDate.now(), 60),
-                new NewTrainingRequest("Ada.Lovelace", "Basics", null, LocalDate.now(), 60),
-                new NewTrainingRequest("Ada.Lovelace", "Basics", "STRENGTH", null, 60),
-                new NewTrainingRequest("Ada.Lovelace", "Basics", "STRENGTH", LocalDate.now(), 0),
-                new NewTrainingRequest("Ada.Lovelace", "Basics", "STRENGTH", LocalDate.now(), -5));
+                new NewTrainingRequest("Juanes.Gomez", "Basics", null, LocalDate.now(), 60),
+                new NewTrainingRequest("Juanes.Gomez", "Basics", "STRENGTH", null, 60),
+                new NewTrainingRequest("Juanes.Gomez", "Basics", "STRENGTH", LocalDate.now(), 0),
+                new NewTrainingRequest("Juanes.Gomez", "Basics", "STRENGTH", LocalDate.now(), -5));
 
         for (NewTrainingRequest request : invalid) {
             assertThrows(IllegalArgumentException.class,
@@ -94,7 +94,7 @@ class TrainingServiceTest {
     @Test
     void createTraining_unknownTrainee_throws() {
         when(trainerDao.findByUserName("Morgan.Lee")).thenReturn(Optional.of(trainer()));
-        when(traineeDao.findByUserName("Ada.Lovelace")).thenReturn(Optional.empty());
+        when(traineeDao.findByUserName("Juanes.Gomez")).thenReturn(Optional.empty());
 
         assertThrows(IllegalArgumentException.class, () -> trainingService.createTraining(trainerCredentials, validRequest()));
         verify(trainingDao, never()).create(any());
@@ -111,7 +111,7 @@ class TrainingServiceTest {
     @Test
     void createTraining_unknownTrainingType_throws() {
         when(trainerDao.findByUserName("Morgan.Lee")).thenReturn(Optional.of(trainer()));
-        when(traineeDao.findByUserName("Ada.Lovelace")).thenReturn(Optional.of(new Trainee()));
+        when(traineeDao.findByUserName("Juanes.Gomez")).thenReturn(Optional.of(new Trainee()));
         when(trainingTypeDao.findByName("STRENGTH")).thenReturn(Optional.empty());
 
         assertThrows(IllegalArgumentException.class, () -> trainingService.createTraining(trainerCredentials, validRequest()));

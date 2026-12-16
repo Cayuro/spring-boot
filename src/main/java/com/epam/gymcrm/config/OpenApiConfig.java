@@ -13,12 +13,14 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Metadatos globales de la documentación. Lo demás (rutas, parámetros, schemas de los DTO,
- * validaciones) lo deduce springdoc leyendo los controllers y los records en tiempo de ejecución.
+ * Global OpenAPI documentation metadata. Everything else (paths, parameters, DTO schemas,
+ * validations) is inferred by springdoc at runtime from controllers and records.
  */
 @Configuration
 public class OpenApiConfig {
@@ -37,14 +39,14 @@ public class OpenApiConfig {
                                 .type(SecurityScheme.Type.HTTP)
                                 .scheme("basic")
                                 .description("HTTP Basic: username and password of the trainee/trainer")))
-                // Requisito global: todos los endpoints lo piden salvo los que declaren @SecurityRequirements vacío
+                // Global requirement: all endpoints require Basic Auth unless annotated with empty @SecurityRequirements
                 .addSecurityItem(new SecurityRequirement().addList(BASIC_AUTH));
     }
 
     /**
-     * Conecta el DTO ErrorResponse con la documentación: todas las respuestas 4xx/5xx declaradas con
-     * @ApiResponse (que solo traen código y descripción) reciben automáticamente el schema ErrorResponse,
-     * el mismo record que devuelve GlobalExceptionHandler. Documentación y comportamiento no se desincronizan.
+     * Connects the ErrorResponse DTO to the OpenAPI spec: every 4xx/5xx @ApiResponse (declared with
+     * only code and description) automatically receives the ErrorResponse schema, matching what
+     * GlobalExceptionHandler returns so documentation and runtime behavior stay in sync.
      */
     @Bean
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -56,12 +58,24 @@ public class OpenApiConfig {
             openApi.getPaths().values().forEach(pathItem -> pathItem.readOperations().forEach(operation ->
                     operation.getResponses().forEach((code, response) -> {
                         if (code.startsWith("4") || code.startsWith("5")) {
-                            if (response.getContent() == null || response.getContent().isEmpty()) {
-                                response.setContent(new Content().addMediaType(
-                                        "application/json", new MediaType().schema(errorRef)));
-                            }
+                            MediaType mediaType = new MediaType()
+                                    .schema(errorRef)
+                                    .example(buildErrorExample(code, response.getDescription()));
+                            response.setContent(new Content().addMediaType("application/json", mediaType));
                         }
                     })));
         };
+    }
+
+    private Map<String, Object> buildErrorExample(String code, String description) {
+        int statusCode = Integer.parseInt(code);
+        HttpStatus status = HttpStatus.resolve(statusCode);
+        Map<String, Object> example = new LinkedHashMap<>();
+        example.put("timestamp", "2025-06-30T10:15:30Z");
+        example.put("status", statusCode);
+        example.put("error", status != null ? status.getReasonPhrase() : code);
+        example.put("message", description != null ? description : "Error");
+        example.put("transactionId", "3f2b8c1e-9a47-4d52-8e0b-7c1f4a9d2b6e");
+        return example;
     }
 }

@@ -1,5 +1,5 @@
-# PROD: sin valores por defecto para URL/usuario/contraseña. Si falta la variable, la app NO arranca (mejor que apuntar
-# por error a otra base). Swagger y detalles de health ocultos.
+# PROD: no defaults for URL/username/password. If any variable is missing, the app fails to start
+# (safer than accidentally pointing to another database). Swagger and health details are hidden.
 spring:
   datasource:
     url: ${DB_URL}

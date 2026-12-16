@@ -54,7 +54,7 @@ public class TrainerController {
     }
 
     @PostMapping
-    @SecurityRequirements // vacío = endpoint público (anula el basicAuth global)
+    @SecurityRequirements // empty = public endpoint (overrides global basicAuth)
     @Operation(summary = "Register a new trainer")
     @ApiResponse(responseCode = "201", description = "Trainer registered")
     @ApiResponse(responseCode = "400", description = "Validation error")
@@ -91,7 +91,7 @@ public class TrainerController {
                                                                 @Parameter(hidden = true) Credentials credentials) {
         AccessGuard.requireSelf(credentials, username);
         if (!username.equalsIgnoreCase(request.username())) {
-            throw new IllegalArgumentException("Username in path and body must match");
+            throw new IllegalArgumentException("Username cannot be changed");
         }
         Trainer updated = facade.updateTrainer(credentials, trainerMapper.toEntity(request));
         return ResponseEntity.ok(trainerMapper.toProfileResponse(updated));
@@ -100,6 +100,7 @@ public class TrainerController {
     @GetMapping("/{username}/trainings")
     @Operation(summary = "Get trainer trainings list with optional filters")
     @ApiResponse(responseCode = "200", description = "Trainings returned")
+    @ApiResponse(responseCode = "400", description = "Invalid date range")
     @ApiResponse(responseCode = "401", description = "Invalid credentials")
     @ApiResponse(responseCode = "403", description = "Forbidden")
     public ResponseEntity<List<TrainerTrainingResponse>> getTrainings(
@@ -123,6 +124,7 @@ public class TrainerController {
     @ApiResponse(responseCode = "400", description = "Validation error")
     @ApiResponse(responseCode = "401", description = "Invalid credentials")
     @ApiResponse(responseCode = "403", description = "Forbidden")
+    @ApiResponse(responseCode = "409", description = "Trainer is already in the requested active state")
     public ResponseEntity<Void> setActive(@PathVariable("username") String username,
                                           @Valid @RequestBody ToggleActiveRequest request,
                                           @Parameter(hidden = true) Credentials credentials) {

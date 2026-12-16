@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(description = "Generated credentials of the new profile")
 public record RegistrationResponse(
         @Schema(description = "Generated username (First.Last, with a numeric suffix if repeated)",
-                example = "Ada.Lovelace")
+                example = "Juanes.Gomez")
         String username,
         @Schema(description = "Generated random password", example = "x7Hq2LmPz9")
         String password

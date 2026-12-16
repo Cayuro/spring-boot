@@ -47,7 +47,13 @@ public class TrainerDao {
     public Optional<Trainer> findByUserName(String userName) {
         LOGGER.debug("Finding Trainer with username: {}", userName);
         return entityManager.createQuery(
-                        "select t from Trainer t where t.user.userName = :userName", Trainer.class)
+                        "select distinct t from Trainer t "
+                                + "left join fetch t.user "
+                                + "left join fetch t.specialization "
+                                + "left join fetch t.trainees te "
+                                + "left join fetch te.user "
+                                + "where t.user.userName = :userName",
+                        Trainer.class)
                 .setParameter("userName", userName)
                 .getResultStream().findFirst();
     }

@@ -1,7 +1,5 @@
 # Gym CRM (Spring Boot 3.5 · Java 17)
 
-Guía didáctica de la migración: [`docs/GUIA-MIGRACION-SPRING-BOOT.md`](docs/GUIA-MIGRACION-SPRING-BOOT.md)
-
 ## Requisitos
 - Java 17, Maven 3.9+, Docker (para PostgreSQL local)
 

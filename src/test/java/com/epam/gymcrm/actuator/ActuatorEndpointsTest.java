@@ -22,8 +22,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * @AutoConfigureObservability: por defecto @SpringBootTest desactiva la exportación de métricas
- * (usa un registro en memoria); con esta anotación el endpoint /actuator/prometheus sí existe.
+ * @AutoConfigureObservability: by default @SpringBootTest disables metrics export
+ * (uses an in-memory registry); with this annotation /actuator/prometheus is enabled.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -60,7 +60,7 @@ class ActuatorEndpointsTest {
         mockMvc.perform(get("/actuator/prometheus"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("gymcrm_profiles_registered_total")))
-                .andExpect(content().string(containsString("gymcrm_trainees_total")))
+                .andExpect(content().string(containsString("gymcrm_trainees")))
                 .andExpect(content().string(containsString("application=\"gym-crm\"")));
     }
 
@@ -75,7 +75,7 @@ class ActuatorEndpointsTest {
     @Transactional
     void registrationCounterAndInventoryGaugeReflectNewData() {
         double countersBefore = registry.counter("gymcrm.profiles.registered", "type", "trainee").count();
-        double gaugeBefore = registry.get("gymcrm.trainees.total").gauge().value();
+        double gaugeBefore = registry.get("gymcrm.trainees").gauge().value();
 
         User user = new User();
         user.setFirstName("Metric");
@@ -85,9 +85,9 @@ class ActuatorEndpointsTest {
         facade.createTrainee(trainee);
 
         assertEquals(countersBefore + 1, registry.counter("gymcrm.profiles.registered", "type", "trainee").count());
-        assertTrue(registry.get("gymcrm.trainees.total").gauge().value() >= gaugeBefore);
+        assertTrue(registry.get("gymcrm.trainees").gauge().value() >= gaugeBefore);
         assertTrue(registry.get("gymcrm.users.active").gauge().value() >= 0);
-        assertTrue(registry.get("gymcrm.trainers.total").gauge().value() >= 0);
-        assertTrue(registry.get("gymcrm.trainings.total").gauge().value() >= 0);
+        assertTrue(registry.get("gymcrm.trainers").gauge().value() >= 0);
+        assertTrue(registry.get("gymcrm.trainings").gauge().value() >= 0);
     }
 }

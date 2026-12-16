@@ -51,11 +51,15 @@ class WebComponentsTest {
     @Test
     void restCallLoggingInterceptor_handlesSuccessAndError() {
         RestCallLoggingInterceptor interceptor = new RestCallLoggingInterceptor();
-        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/v1/trainees/Ada.Lovelace");
+        MockHttpServletRequest req = new MockHttpServletRequest("GET", "/api/v1/trainees/Juanes.Gomez");
+        req.setQueryString("periodFrom=2026-01-01");
         MockHttpServletResponse res = new MockHttpServletResponse();
         res.setStatus(200);
 
         assertTrue(interceptor.preHandle(req, res, new Object()));
+        assertDoesNotThrow(() -> interceptor.afterCompletion(req, res, new Object(), null));
+        req.setAttribute(RestCallLoggingInterceptor.ERROR_MESSAGE_ATTR, "Not found");
+        res.setStatus(404);
         assertDoesNotThrow(() -> interceptor.afterCompletion(req, res, new Object(), null));
         assertDoesNotThrow(() -> interceptor.afterCompletion(req, res, new Object(), new RuntimeException("boom")));
     }
@@ -67,12 +71,12 @@ class WebComponentsTest {
                 WebComponentsTest.class.getDeclaredMethod("dummy", Credentials.class), 0);
         assertTrue(resolver.supportsParameter(param));
 
-        String token = Base64.getEncoder().encodeToString("Ada.Lovelace:secret123".getBytes(StandardCharsets.UTF_8));
+        String token = Base64.getEncoder().encodeToString("Juanes.Gomez:secret123".getBytes(StandardCharsets.UTF_8));
         MockHttpServletRequest req = new MockHttpServletRequest();
         req.addHeader(HttpHeaders.AUTHORIZATION, "Basic " + token);
 
         Credentials resolved = (Credentials) resolver.resolveArgument(param, null, new ServletWebRequest(req), null);
-        assertEquals("Ada.Lovelace", resolved.userName());
+        assertEquals("Juanes.Gomez", resolved.userName());
         assertEquals("secret123", resolved.password());
 
         MockHttpServletRequest missing = new MockHttpServletRequest();
@@ -93,10 +97,10 @@ class WebComponentsTest {
 
     @Test
     void accessGuard_allowsSelfAndRejectsOther() {
-        Credentials creds = new Credentials("Ada.Lovelace", "pass");
-        assertDoesNotThrow(() -> AccessGuard.requireSelf(creds, "ada.lovelace"));
-        assertThrows(ForbiddenException.class, () -> AccessGuard.requireSelf(creds, "Grace.Hopper"));
-        assertThrows(ForbiddenException.class, () -> AccessGuard.requireSelf(null, "Ada.Lovelace"));
+        Credentials creds = new Credentials("Juanes.Gomez", "pass");
+        assertDoesNotThrow(() -> AccessGuard.requireSelf(creds, "Juanes.Gomez"));
+        assertThrows(ForbiddenException.class, () -> AccessGuard.requireSelf(creds, "Sebastian.Bejarano"));
+        assertThrows(ForbiddenException.class, () -> AccessGuard.requireSelf(null, "Juanes.Gomez"));
     }
 
     @SuppressWarnings("unused")

@@ -12,7 +12,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Los tipos vienen de V2__insert_training_types.sql: aqui solo se leen. */
+/** Training types are seeded by V2__insert_training_types.sql and are read-only here. */
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional

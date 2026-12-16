@@ -12,8 +12,8 @@ import org.springframework.stereotype.Component;
 import java.util.Arrays;
 
 /**
- * Salud del ESQUEMA: DOWN si alguna migración de Flyway falló o quedó pendiente (la base de datos
- * no corresponde al código desplegado). Componente "flywayMigrations" en /actuator/health.
+ * Schema health indicator: reports DOWN if any Flyway migration failed or is pending
+ * (database schema does not match the deployed code). Exposed as "flywayMigrations" in /actuator/health.
  */
 @Component
 public class FlywayMigrationsHealthIndicator implements HealthIndicator {

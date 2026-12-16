@@ -40,7 +40,7 @@ public class AuthController {
     }
 
     @PutMapping("/password")
-    @SecurityRequirements // vacío = endpoint público: las credenciales viajan en el body
+    @SecurityRequirements // empty = public endpoint: credentials are sent in the request body
     @Operation(summary = "Change user password")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Password updated"),

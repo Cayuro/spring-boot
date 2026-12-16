@@ -1,5 +1,5 @@
-# TEST: H2 en memoria (modo PostgreSQL). Flyway crea el mismo esquema que en producción.
-# Se activa con @ActiveProfiles("test") en cada test de integración.
+# TEST: in-memory H2 (PostgreSQL compatibility mode). Flyway creates the same schema as in production.
+# Activated via @ActiveProfiles("test") on each integration test.
 spring:
   datasource:
     url: jdbc:h2:mem:gymcrm;MODE=PostgreSQL;DB_CLOSE_DELAY=-1

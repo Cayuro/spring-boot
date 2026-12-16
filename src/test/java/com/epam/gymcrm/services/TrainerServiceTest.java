@@ -135,25 +135,28 @@ class TrainerServiceTest {
     }
 
     @Test
-    void updateTrainer_changesProfileButKeepsUsername() {
+    void updateTrainer_changesProfileButKeepsUsernameAndSpecialization() {
         Trainer stored = storedTrainer();
-        TrainingType cardio = new TrainingType("CARDIO");
+        Trainer data = newTrainer("Morgana", "Leigh", "CARDIO");
+        data.getUser().setActive(false);
         when(trainerDao.findByUserName("Morgan.Lee")).thenReturn(Optional.of(stored));
-        when(trainingTypeDao.findByName("CARDIO")).thenReturn(Optional.of(cardio));
         when(trainerDao.update(stored)).thenReturn(stored);
 
-        Trainer updated = trainerService.updateTrainer(credentials, newTrainer("Morgana", "Leigh", "CARDIO"));
+        Trainer updated = trainerService.updateTrainer(credentials, data);
 
         assertEquals("Morgana", updated.getUser().getFirstName());
         assertEquals("Leigh", updated.getUser().getLastName());
         assertEquals("Morgan.Lee", updated.getUser().getUserName());
-        assertSame(cardio, updated.getSpecialization());
+        assertEquals("STRENGTH", updated.getSpecialization().getName());
+        assertFalse(updated.getUser().isActive());
     }
 
     @Test
     void updateTrainer_invalidData_throws() {
         assertThrows(IllegalArgumentException.class,
-                () -> trainerService.updateTrainer(credentials, newTrainer("Morgan", "Lee", null)));
+                () -> trainerService.updateTrainer(credentials, newTrainer("", "Lee", null)));
+        assertThrows(IllegalArgumentException.class,
+                () -> trainerService.updateTrainer(credentials, newTrainer("Morgan", " ", null)));
         verifyNoInteractions(trainerDao);
     }
 
@@ -167,8 +170,23 @@ class TrainerServiceTest {
     }
 
     @Test
+    void setActive_isNotIdempotent() {
+        Trainer stored = storedTrainer();
+        when(trainerDao.findByUserName("Morgan.Lee")).thenReturn(Optional.of(stored));
+
+        assertThrows(IllegalStateException.class,
+                () -> trainerService.setActive(credentials, "Morgan.Lee", true));
+
+        trainerService.setActive(credentials, "Morgan.Lee", false);
+        assertFalse(stored.getUser().isActive());
+
+        assertThrows(IllegalStateException.class,
+                () -> trainerService.setActive(credentials, "Morgan.Lee", false));
+    }
+
+    @Test
     void getTrainings_delegatesToTheDaoWithTheCriteria() {
-        TrainingSearchCriteria criteria = new TrainingSearchCriteria(null, null, "Ada", null);
+        TrainingSearchCriteria criteria = new TrainingSearchCriteria(null, null, "Juanes", null);
         List<Training> trainings = List.of(new Training());
         when(trainerDao.findByUserName("Morgan.Lee")).thenReturn(Optional.of(storedTrainer()));
         when(trainingDao.findByTrainerUserName("Morgan.Lee", criteria)).thenReturn(trainings);

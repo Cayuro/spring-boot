@@ -1,4 +1,4 @@
-# LOCAL: tu máquina + docker compose (PostgreSQL en localhost:5432). Valores por defecto cómodos, sin secretos reales.
+# LOCAL: developer machine + docker compose (PostgreSQL on localhost:5432). Convenient defaults, no real secrets.
 spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/gymcrm}

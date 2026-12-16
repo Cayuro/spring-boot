@@ -33,6 +33,7 @@ import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -63,10 +64,10 @@ class TraineeControllerTest {
 
     private Trainee sampleTrainee() {
         User u = new User();
-        u.setUserName("Ada.Lovelace");
+        u.setUserName("Juanes.Gomez");
         u.setPassword("secret123");
-        u.setFirstName("Ada");
-        u.setLastName("Lovelace");
+        u.setFirstName("Juanes");
+        u.setLastName("Gomez");
         u.setActive(true);
         Trainee t = new Trainee();
         t.setUser(u);
@@ -78,9 +79,9 @@ class TraineeControllerTest {
 
     private Trainer sampleTrainer(boolean active) {
         User u = new User();
-        u.setUserName("Grace.Hopper");
-        u.setFirstName("Grace");
-        u.setLastName("Hopper");
+        u.setUserName("Sebastian.Bejarano");
+        u.setFirstName("Sebastian");
+        u.setLastName("Bejarano");
         u.setActive(active);
         Trainer tr = new Trainer();
         tr.setUser(u);
@@ -94,38 +95,38 @@ class TraineeControllerTest {
 
         mockMvc.perform(post("/api/v1/trainees")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"firstName\":\"Ada\",\"lastName\":\"Lovelace\",\"address\":\"Main St 123\"}"))
+                        .content("{\"firstName\":\"Juanes\",\"lastName\":\"Gomez\",\"address\":\"Main St 123\"}"))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("Location", "http://localhost/api/v1/trainees/Ada.Lovelace"))
-                .andExpect(jsonPath("$.username").value("Ada.Lovelace"))
+                .andExpect(header().string("Location", "http://localhost/api/v1/trainees/Juanes.Gomez"))
+                .andExpect(jsonPath("$.username").value("Juanes.Gomez"))
                 .andExpect(jsonPath("$.password").value("secret123"));
     }
 
     @Test
     void getProfile_returns200() throws Exception {
-        when(facade.selectTrainee(new Credentials("Ada.Lovelace", "secret123"), "Ada.Lovelace"))
+        when(facade.selectTrainee(new Credentials("Juanes.Gomez", "secret123"), "Juanes.Gomez"))
                 .thenReturn(sampleTrainee());
 
-        mockMvc.perform(get("/api/v1/trainees/Ada.Lovelace")
-                        .header(HttpHeaders.AUTHORIZATION, basic("Ada.Lovelace", "secret123")))
+        mockMvc.perform(get("/api/v1/trainees/Juanes.Gomez")
+                        .header(HttpHeaders.AUTHORIZATION, basic("Juanes.Gomez", "secret123")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.firstName").value("Ada"))
-                .andExpect(jsonPath("$.trainers[0].username").value("Grace.Hopper"));
+                .andExpect(jsonPath("$.firstName").value("Juanes"))
+                .andExpect(jsonPath("$.trainers[0].username").value("Sebastian.Bejarano"));
     }
 
     @Test
     void getProfile_returns403WhenAccessingOtherUser() throws Exception {
         mockMvc.perform(get("/api/v1/trainees/Other.User")
-                        .header(HttpHeaders.AUTHORIZATION, basic("Ada.Lovelace", "secret123")))
+                        .header(HttpHeaders.AUTHORIZATION, basic("Juanes.Gomez", "secret123")))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     void getProfile_returns404WhenNotFound() throws Exception {
-        when(facade.selectTrainee(any(), eq("Ada.Lovelace"))).thenThrow(new NotFoundException("Not found"));
+        when(facade.selectTrainee(any(), eq("Juanes.Gomez"))).thenThrow(new NotFoundException("Not found"));
 
-        mockMvc.perform(get("/api/v1/trainees/Ada.Lovelace")
-                        .header(HttpHeaders.AUTHORIZATION, basic("Ada.Lovelace", "secret123")))
+        mockMvc.perform(get("/api/v1/trainees/Juanes.Gomez")
+                        .header(HttpHeaders.AUTHORIZATION, basic("Juanes.Gomez", "secret123")))
                 .andExpect(status().isNotFound());
     }
 
@@ -135,20 +136,20 @@ class TraineeControllerTest {
 
         String body = """
                 {
-                  "username":"Ada.Lovelace",
-                  "firstName":"Ada",
-                  "lastName":"Lovelace",
+                  "username":"Juanes.Gomez",
+                  "firstName":"Juanes",
+                  "lastName":"Gomez",
                   "dateOfBirth":"1995-05-10",
                   "address":"Main St 123",
                   "isActive":true
                 }
                 """;
-        mockMvc.perform(put("/api/v1/trainees/Ada.Lovelace")
-                        .header(HttpHeaders.AUTHORIZATION, basic("Ada.Lovelace", "secret123"))
+        mockMvc.perform(put("/api/v1/trainees/Juanes.Gomez")
+                        .header(HttpHeaders.AUTHORIZATION, basic("Juanes.Gomez", "secret123"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.username").value("Ada.Lovelace"));
+                .andExpect(jsonPath("$.username").value("Juanes.Gomez"));
     }
 
     @Test
@@ -156,13 +157,13 @@ class TraineeControllerTest {
         String body = """
                 {
                   "username":"Other.User",
-                  "firstName":"Ada",
-                  "lastName":"Lovelace",
+                  "firstName":"Juanes",
+                  "lastName":"Gomez",
                   "isActive":true
                 }
                 """;
-        mockMvc.perform(put("/api/v1/trainees/Ada.Lovelace")
-                        .header(HttpHeaders.AUTHORIZATION, basic("Ada.Lovelace", "secret123"))
+        mockMvc.perform(put("/api/v1/trainees/Juanes.Gomez")
+                        .header(HttpHeaders.AUTHORIZATION, basic("Juanes.Gomez", "secret123"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isBadRequest());
@@ -170,35 +171,35 @@ class TraineeControllerTest {
 
     @Test
     void deleteProfile_returns200() throws Exception {
-        mockMvc.perform(delete("/api/v1/trainees/Ada.Lovelace")
-                        .header(HttpHeaders.AUTHORIZATION, basic("Ada.Lovelace", "secret123")))
+        mockMvc.perform(delete("/api/v1/trainees/Juanes.Gomez")
+                        .header(HttpHeaders.AUTHORIZATION, basic("Juanes.Gomez", "secret123")))
                 .andExpect(status().isOk());
 
-        verify(facade).deleteTrainee(new Credentials("Ada.Lovelace", "secret123"), "Ada.Lovelace");
+        verify(facade).deleteTrainee(new Credentials("Juanes.Gomez", "secret123"), "Juanes.Gomez");
     }
 
     @Test
     void getUnassignedTrainers_filtersOnlyActive() throws Exception {
-        when(facade.getUnassignedTrainers(any(), eq("Ada.Lovelace")))
+        when(facade.getUnassignedTrainers(any(), eq("Juanes.Gomez")))
                 .thenReturn(List.of(sampleTrainer(true), sampleTrainer(false)));
 
-        mockMvc.perform(get("/api/v1/trainees/Ada.Lovelace/unassigned-trainers")
-                        .header(HttpHeaders.AUTHORIZATION, basic("Ada.Lovelace", "secret123")))
+        mockMvc.perform(get("/api/v1/trainees/Juanes.Gomez/unassigned-trainers")
+                        .header(HttpHeaders.AUTHORIZATION, basic("Juanes.Gomez", "secret123")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1));
     }
 
     @Test
     void updateTrainers_returns200() throws Exception {
-        when(facade.updateTraineeTrainers(any(), eq("Ada.Lovelace"), eq(List.of("Grace.Hopper"))))
+        when(facade.updateTraineeTrainers(any(), eq("Juanes.Gomez"), eq(List.of("Sebastian.Bejarano"))))
                 .thenReturn(Set.of(sampleTrainer(true)));
 
-        mockMvc.perform(put("/api/v1/trainees/Ada.Lovelace/trainers")
-                        .header(HttpHeaders.AUTHORIZATION, basic("Ada.Lovelace", "secret123"))
+        mockMvc.perform(put("/api/v1/trainees/Juanes.Gomez/trainers")
+                        .header(HttpHeaders.AUTHORIZATION, basic("Juanes.Gomez", "secret123"))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"trainerUsernames\":[\"Grace.Hopper\"]}"))
+                        .content("{\"trainerUsernames\":[\"Sebastian.Bejarano\"]}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].username").value("Grace.Hopper"));
+                .andExpect(jsonPath("$[0].username").value("Sebastian.Bejarano"));
     }
 
     @Test
@@ -211,33 +212,54 @@ class TraineeControllerTest {
         tr.setTrainer(sampleTrainer(true));
         tr.setTrainee(sampleTrainee());
 
-        when(facade.getTraineeTrainings(any(), eq("Ada.Lovelace"), any())).thenReturn(List.of(tr));
+        when(facade.getTraineeTrainings(any(), eq("Juanes.Gomez"), any())).thenReturn(List.of(tr));
 
-        mockMvc.perform(get("/api/v1/trainees/Ada.Lovelace/trainings")
+        mockMvc.perform(get("/api/v1/trainees/Juanes.Gomez/trainings")
                         .param("periodFrom", "2026-12-01")
-                        .header(HttpHeaders.AUTHORIZATION, basic("Ada.Lovelace", "secret123")))
+                        .header(HttpHeaders.AUTHORIZATION, basic("Juanes.Gomez", "secret123")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].trainingName").value("Strength 101"))
-                .andExpect(jsonPath("$[0].trainerName").value("Grace Hopper"));
+                .andExpect(jsonPath("$[0].trainerName").value("Sebastian Bejarano"));
+    }
+
+    @Test
+    void getTrainings_returns400WhenPeriodToBeforePeriodFrom() throws Exception {
+        mockMvc.perform(get("/api/v1/trainees/Juanes.Gomez/trainings")
+                        .param("periodFrom", "2026-12-10")
+                        .param("periodTo", "2026-12-01")
+                        .header(HttpHeaders.AUTHORIZATION, basic("Juanes.Gomez", "secret123")))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
     void setActive_returns200() throws Exception {
-        mockMvc.perform(patch("/api/v1/trainees/Ada.Lovelace/active")
-                        .header(HttpHeaders.AUTHORIZATION, basic("Ada.Lovelace", "secret123"))
+        mockMvc.perform(patch("/api/v1/trainees/Juanes.Gomez/active")
+                        .header(HttpHeaders.AUTHORIZATION, basic("Juanes.Gomez", "secret123"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"isActive\":false}"))
                 .andExpect(status().isOk());
 
-        verify(facade).setTraineeActive(new Credentials("Ada.Lovelace", "secret123"), "Ada.Lovelace", false);
+        verify(facade).setTraineeActive(new Credentials("Juanes.Gomez", "secret123"), "Juanes.Gomez", false);
+    }
+
+    @Test
+    void setActive_returns409WhenAlreadyInRequestedState() throws Exception {
+        doThrow(new IllegalStateException("Trainee Juanes.Gomez is already active"))
+                .when(facade).setTraineeActive(new Credentials("Juanes.Gomez", "secret123"), "Juanes.Gomez", true);
+
+        mockMvc.perform(patch("/api/v1/trainees/Juanes.Gomez/active")
+                        .header(HttpHeaders.AUTHORIZATION, basic("Juanes.Gomez", "secret123"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"isActive\":true}"))
+                .andExpect(status().isConflict());
     }
 
     @Test
     void unexpectedError_returns500() throws Exception {
-        when(facade.selectTrainee(any(), eq("Ada.Lovelace"))).thenThrow(new RuntimeException("DB down"));
+        when(facade.selectTrainee(any(), eq("Juanes.Gomez"))).thenThrow(new RuntimeException("DB down"));
 
-        mockMvc.perform(get("/api/v1/trainees/Ada.Lovelace")
-                        .header(HttpHeaders.AUTHORIZATION, basic("Ada.Lovelace", "secret123")))
+        mockMvc.perform(get("/api/v1/trainees/Juanes.Gomez")
+                        .header(HttpHeaders.AUTHORIZATION, basic("Juanes.Gomez", "secret123")))
                 .andExpect(status().isInternalServerError());
     }
 }

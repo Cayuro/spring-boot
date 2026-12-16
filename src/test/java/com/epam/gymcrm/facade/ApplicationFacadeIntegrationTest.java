@@ -22,8 +22,8 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Integración real contra H2 (src/test/resources/application.properties): migraciones de Flyway,
- * mapeos de Hibernate, consultas y transacciones. Cada test hace rollback al terminar.
+ * End-to-end integration test against H2 (src/test/resources/application-test.yml): Flyway migrations,
+ * Hibernate mappings, queries, and transactions. Each test rolls back on completion.
  */
 @SpringBootTest
 @ActiveProfiles("test")
@@ -78,22 +78,22 @@ class ApplicationFacadeIntegrationTest {
 
     @Test
     void authenticationChecksPasswordAndRole() {
-        Trainee trainee = createTrainee("Ada", "Lovelace");
-        Trainer trainer = createTrainer("Grace", "Hopper", "CARDIO");
+        Trainee trainee = createTrainee("Juanes", "Gomez");
+        Trainer trainer = createTrainer("Sebastian", "Bejarano", "STRENGTH");
 
         assertDoesNotThrow(() -> facade.authenticateTrainee(credentials(trainee)));
         assertDoesNotThrow(() -> facade.authenticateTrainer(credentials(trainer)));
         assertThrows(SecurityException.class, () -> facade.authenticateTrainee(
                 new Credentials(trainee.getUser().getUserName(), "wrong")));
-        // un trainer no es un trainee, aunque su password sea correcto
+        // A trainer is not a trainee, even if the password is valid
         assertThrows(SecurityException.class, () -> facade.authenticateTrainee(credentials(trainer)));
         assertThrows(SecurityException.class, () -> facade.authenticateTrainer(credentials(trainee)));
     }
 
     @Test
     void selectByUserName_requiresAuthentication() {
-        Trainee trainee = createTrainee("Ada", "Lovelace");
-        Trainer trainer = createTrainer("Grace", "Hopper", "CARDIO");
+        Trainee trainee = createTrainee("Juanes", "Gomez");
+        Trainer trainer = createTrainer("Sebastian", "Bejarano", "STRENGTH");
 
         assertEquals(trainee.getUser().getUserName(),
                 facade.selectTrainee(credentials(trainee), trainee.getUser().getUserName()).getUser().getUserName());
@@ -107,8 +107,8 @@ class ApplicationFacadeIntegrationTest {
 
     @Test
     void changePassword_invalidatesTheOldOne() {
-        Trainee trainee = createTrainee("Ada", "Lovelace");
-        Trainer trainer = createTrainer("Grace", "Hopper", "CARDIO");
+        Trainee trainee = createTrainee("Juanes", "Gomez");
+        Trainer trainer = createTrainer("Sebastian", "Bejarano", "STRENGTH");
         Credentials oldTrainee = credentials(trainee);
         Credentials oldTrainer = credentials(trainer);
 
@@ -125,8 +125,8 @@ class ApplicationFacadeIntegrationTest {
 
     @Test
     void updateProfiles_keepTheUsername() {
-        Trainee trainee = createTrainee("Ada", "Lovelace");
-        Trainer trainer = createTrainer("Grace", "Hopper", "CARDIO");
+        Trainee trainee = createTrainee("Juanes", "Gomez");
+        Trainer trainer = createTrainer("Sebastian", "Bejarano", "STRENGTH");
         String traineeUserName = trainee.getUser().getUserName();
         String trainerUserName = trainer.getUser().getUserName();
 
@@ -152,14 +152,14 @@ class ApplicationFacadeIntegrationTest {
         assertEquals("Calle 1", updatedTrainee.getAddress());
         assertEquals(traineeUserName, updatedTrainee.getUser().getUserName());
         assertEquals("Gracie", updatedTrainer.getUser().getFirstName());
-        assertEquals("ZUMBA", updatedTrainer.getSpecialization().getName());
+        assertEquals("STRENGTH", updatedTrainer.getSpecialization().getName());
         assertEquals(trainerUserName, updatedTrainer.getUser().getUserName());
     }
 
     @Test
     void toggleActive_isNotIdempotent() {
-        Trainee trainee = createTrainee("Ada", "Lovelace");
-        Trainer trainer = createTrainer("Grace", "Hopper", "CARDIO");
+        Trainee trainee = createTrainee("Juanes", "Gomez");
+        Trainer trainer = createTrainer("Sebastian", "Bejarano", "STRENGTH");
 
         assertFalse(facade.toggleTraineeActive(credentials(trainee)));
         assertTrue(facade.toggleTraineeActive(credentials(trainee)));
@@ -169,8 +169,8 @@ class ApplicationFacadeIntegrationTest {
 
     @Test
     void trainingsAreFilteredByCriteriaForTraineeAndTrainer() {
-        Trainee trainee = createTrainee("Ada", "Lovelace");
-        Trainer trainer = createTrainer("Grace", "Hopper", "STRENGTH");
+        Trainee trainee = createTrainee("Juanes", "Gomez");
+        Trainer trainer = createTrainer("Sebastian", "Bejarano", "STRENGTH");
         Credentials traineeCredentials = credentials(trainee);
         Credentials trainerCredentials = credentials(trainer);
         String traineeUserName = trainee.getUser().getUserName();
@@ -186,7 +186,7 @@ class ApplicationFacadeIntegrationTest {
         assertEquals(1, facade.getTraineeTrainings(traineeCredentials, traineeUserName,
                 new TrainingSearchCriteria(null, LocalDate.of(2026, 2, 1), null, null)).size());
         List<Training> yoga = facade.getTraineeTrainings(traineeCredentials, traineeUserName,
-                new TrainingSearchCriteria(null, null, "grace", "YOGA"));
+                new TrainingSearchCriteria(null, null, "sebastian", "YOGA"));
         assertEquals(1, yoga.size());
         assertEquals("Flow", yoga.get(0).getTrainingName());
         assertTrue(facade.getTraineeTrainings(traineeCredentials, traineeUserName,
@@ -194,14 +194,14 @@ class ApplicationFacadeIntegrationTest {
 
         assertEquals(2, facade.getTrainerTrainings(trainerCredentials, trainerUserName, NO_FILTER).size());
         assertEquals(2, facade.getTrainerTrainings(trainerCredentials, trainerUserName,
-                new TrainingSearchCriteria(null, null, "Lovelace", null)).size());
+                new TrainingSearchCriteria(null, null, "Gomez", null)).size());
         assertTrue(facade.getTrainerTrainings(trainerCredentials, trainerUserName,
                 new TrainingSearchCriteria(null, null, "Nadie", null)).isEmpty());
     }
 
     @Test
     void unassignedTrainers_andTrainersListUpdate() {
-        Trainee trainee = createTrainee("Ada", "Lovelace");
+        Trainee trainee = createTrainee("Juanes", "Gomez");
         Trainer assigned = createTrainer("Alan", "Turing", "YOGA");
         Trainer free = createTrainer("Edsger", "Dijkstra", "CARDIO");
         Credentials credentials = credentials(trainee);
@@ -214,7 +214,7 @@ class ApplicationFacadeIntegrationTest {
         assertTrue(unassigned.contains(free.getUser().getUserName()));
         assertFalse(unassigned.contains(assigned.getUser().getUserName()));
 
-        // reemplazar la lista deja al trainer anterior libre otra vez
+        // Replacing the list makes the previous trainer unassigned again
         facade.updateTraineeTrainers(credentials, traineeUserName, List.of(free.getUser().getUserName()));
         unassigned = facade.getUnassignedTrainers(credentials, traineeUserName).stream()
                 .map(t -> t.getUser().getUserName()).collect(Collectors.toSet());
@@ -227,8 +227,8 @@ class ApplicationFacadeIntegrationTest {
 
     @Test
     void deleteTrainee_removesTheUserAndTheTrainingsButNotTheTrainer() {
-        Trainee trainee = createTrainee("Ada", "Lovelace");
-        Trainer trainer = createTrainer("Grace", "Hopper", "STRENGTH");
+        Trainee trainee = createTrainee("Juanes", "Gomez");
+        Trainer trainer = createTrainer("Sebastian", "Bejarano", "STRENGTH");
         Credentials traineeCredentials = credentials(trainee);
         Credentials trainerCredentials = credentials(trainer);
         facade.addTraining(trainerCredentials, new NewTrainingRequest(
@@ -243,13 +243,13 @@ class ApplicationFacadeIntegrationTest {
 
     @Test
     void invalidInput_isRejected() {
-        Trainee trainee = createTrainee("Ada", "Lovelace");
-        Trainer trainer = createTrainer("Grace", "Hopper", "STRENGTH");
+        Trainee trainee = createTrainee("Juanes", "Gomez");
+        Trainer trainer = createTrainer("Sebastian", "Bejarano", "STRENGTH");
         Credentials trainerCredentials = credentials(trainer);
         String traineeUserName = trainee.getUser().getUserName();
 
-        assertThrows(IllegalArgumentException.class, () -> createTrainee(" ", "Lovelace"));
-        assertThrows(IllegalArgumentException.class, () -> createTrainer("Grace", "Hopper", "PILATES"));
+        assertThrows(IllegalArgumentException.class, () -> createTrainee(" ", "Gomez"));
+        assertThrows(IllegalArgumentException.class, () -> createTrainer("Sebastian", "Bejarano", "PILATES"));
         assertThrows(IllegalArgumentException.class, () -> facade.addTraining(trainerCredentials,
                 new NewTrainingRequest(traineeUserName, "Basics", "STRENGTH", LocalDate.now(), 0)));
         assertThrows(IllegalArgumentException.class, () -> facade.addTraining(trainerCredentials,

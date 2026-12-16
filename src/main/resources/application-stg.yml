@@ -1,4 +1,4 @@
-# STG (staging): réplica casi idéntica a producción, con su propia base de datos.
+# STG (staging): near-production replica with its own database.
 spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://stg-db.internal:5432/gymcrm_stg}

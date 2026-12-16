@@ -12,11 +12,15 @@ import org.springframework.web.servlet.HandlerInterceptor;
 public class RestCallLoggingInterceptor implements HandlerInterceptor {
     private static final Logger LOGGER = LoggerFactory.getLogger(RestCallLoggingInterceptor.class);
     private static final String START_ATTR = "rest.startTimeNanos";
+    public static final String ERROR_MESSAGE_ATTR = "rest.errorMessage";
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         request.setAttribute(START_ATTR, System.nanoTime());
-        LOGGER.info("REST request: {} {}", request.getMethod(), request.getRequestURI());
+        String target = request.getQueryString() != null
+                ? request.getRequestURI() + "?" + request.getQueryString()
+                : request.getRequestURI();
+        LOGGER.info("REST request: {} {}", request.getMethod(), target);
         return true;
     }
 
@@ -25,11 +29,15 @@ public class RestCallLoggingInterceptor implements HandlerInterceptor {
                                 Object handler, Exception ex) {
         Object start = request.getAttribute(START_ATTR);
         long durationMs = start instanceof Long s ? (System.nanoTime() - s) / 1_000_000 : -1;
-        if (ex != null) {
-            LOGGER.warn("REST response: {} {} -> {} ({} ms) error={}",
-                    request.getMethod(), request.getRequestURI(), response.getStatus(), durationMs, ex.getMessage());
+        String errorMessage = ex != null
+                ? ex.getMessage()
+                : (request.getAttribute(ERROR_MESSAGE_ATTR) instanceof String msg ? msg : null);
+        if (errorMessage != null || response.getStatus() >= 400) {
+            LOGGER.warn("REST response: {} {} -> {} ({} ms) message={}",
+                    request.getMethod(), request.getRequestURI(), response.getStatus(), durationMs,
+                    errorMessage != null ? errorMessage : "error");
         } else {
-            LOGGER.info("REST response: {} {} -> {} ({} ms)",
+            LOGGER.info("REST response: {} {} -> {} ({} ms) message=OK",
                     request.getMethod(), request.getRequestURI(), response.getStatus(), durationMs);
         }
     }

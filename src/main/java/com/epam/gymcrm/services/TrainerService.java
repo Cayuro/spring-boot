@@ -51,7 +51,7 @@ public class TrainerService {
         this.authenticationService = authenticationService;
     }
 
-    // 1. Create Trainer profile (sin autenticación)
+    // 1. Create Trainer profile (no authentication required)
     @Transactional
     public Trainer createTrainer(Trainer trainer) {
         validateTrainer(trainer);
@@ -61,7 +61,7 @@ public class TrainerService {
         user.setActive(true);
         user.setUserName(credentialGenerator.generateUniqueUserName(user.getFirstName(), user.getLastName()));
         user.setPassword(credentialGenerator.generateRandomPassword());
-        // La especialización debe ser una fila real del catálogo, no un objeto nuevo
+        // Specialization must be an existing catalog row, not a transient object
         trainer.setSpecialization(findTrainingType(trainer.getSpecialization().getName()));
         trainerDao.create(trainer);
         LOGGER.info("Trainer created: id={}, username={}", trainer.getId(), user.getUserName());
@@ -95,21 +95,20 @@ public class TrainerService {
         LOGGER.info("Password changed for trainer {}", credentials.userName());
     }
 
-    // 9. Update trainer profile
+    // 9. Update trainer profile (specialization and username are read-only)
     @Transactional
     public Trainer updateTrainer(Credentials credentials, Trainer data) {
         authenticationService.authenticateTrainer(credentials);
-        validateTrainer(data);
+        validateTrainerForUpdate(data);
         Trainer existing = findByUserName(credentials.userName());
-        // El username no cambia
         existing.getUser().setFirstName(data.getUser().getFirstName().trim());
         existing.getUser().setLastName(data.getUser().getLastName().trim());
-        existing.setSpecialization(findTrainingType(data.getSpecialization().getName()));
+        existing.getUser().setActive(data.getUser().isActive());
         LOGGER.debug("Updating trainer {}", credentials.userName());
         return trainerDao.update(existing);
     }
 
-    // 12. Activate/De-activate trainer (no idempotente: cada llamada invierte el estado)
+    // 12. Activate/De-activate trainer (non-idempotent: each call toggles the state)
     @Transactional
     public boolean toggleActive(Credentials credentials) {
         authenticationService.authenticateTrainer(credentials);
@@ -119,11 +118,16 @@ public class TrainerService {
         return user.isActive();
     }
 
-    // Activate/De-activate con estado explícito (para PATCH REST)
+    // Activate/De-activate with explicit state (for REST PATCH, non-idempotent)
     @Transactional
     public void setActive(Credentials credentials, String userName, boolean active) {
         authenticationService.authenticateTrainer(credentials);
         User user = findByUserName(userName).getUser();
+        if (user.isActive() == active) {
+            String state = active ? "active" : "inactive";
+            LOGGER.warn("Trainer {} is already {}", user.getUserName(), state);
+            throw new IllegalStateException("Trainer " + user.getUserName() + " is already " + state);
+        }
         user.setActive(active);
         LOGGER.info("Trainer {} active={}", user.getUserName(), user.isActive());
     }
@@ -137,7 +141,7 @@ public class TrainerService {
         return trainingDao.findByTrainerUserName(userName, criteria);
     }
 
-    // Métodos de la base anterior, sin cambios de firma salvo el tipo del id
+    // Legacy methods kept for backwards compatibility (only the id type changed)
     @Transactional(readOnly = true)
     public Trainer selectTrainer(Long trainerId) {
         Trainer trainer = trainerDao.findById(trainerId).orElseThrow(() -> {
@@ -169,6 +173,14 @@ public class TrainerService {
     }
 
     private void validateTrainer(Trainer trainer) {
+        validateTrainerForUpdate(trainer);
+        if (trainer.getSpecialization() == null || isBlank(trainer.getSpecialization().getName())) {
+            LOGGER.warn("Specialization is required to save a trainer");
+            throw new IllegalArgumentException("Specialization is required");
+        }
+    }
+
+    private void validateTrainerForUpdate(Trainer trainer) {
         if (trainer == null || trainer.getUser() == null) {
             LOGGER.warn("Trainer cannot be null");
             throw new IllegalArgumentException("Trainer cannot be null");
@@ -177,10 +189,6 @@ public class TrainerService {
         if (isBlank(user.getFirstName()) || isBlank(user.getLastName())) {
             LOGGER.warn("First name and last name are required to save a trainer");
             throw new IllegalArgumentException("Last name and first name are required");
-        }
-        if (trainer.getSpecialization() == null || isBlank(trainer.getSpecialization().getName())) {
-            LOGGER.warn("Specialization is required to save a trainer");
-            throw new IllegalArgumentException("Specialization is required");
         }
     }
 

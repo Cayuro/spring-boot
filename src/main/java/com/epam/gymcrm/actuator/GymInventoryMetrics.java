@@ -9,12 +9,13 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * Métricas de NEGOCIO (gauges): un gauge es un valor que sube y baja y se calcula cuando Prometheus
- * hace "scrape". Aquí consultamos la base de datos en ese momento:
- *   gymcrm_trainees_total, gymcrm_trainers_total, gymcrm_trainings_total, gymcrm_users_active
+ * Business metrics (gauges): a gauge is a value that can go up or down and is evaluated when Prometheus
+ * scrapes the endpoint. Queries the database on demand:
+ *   gymcrm_trainees, gymcrm_trainers, gymcrm_trainings, gymcrm_users_active
+ * (No .total suffix because Prometheus reserves _total for Counters.)
  *
- * Se registran en el constructor (no con un MeterBinder) para que nada de la infraestructura de JPA
- * dependa de este bean y no se produzcan ciclos al arrancar.
+ * Registered in the constructor (not via a MeterBinder) so JPA infrastructure does not depend on this
+ * bean and no circular dependencies occur at startup.
  */
 @Component
 public class GymInventoryMetrics {
@@ -23,9 +24,9 @@ public class GymInventoryMetrics {
     private EntityManager entityManager;
 
     public GymInventoryMetrics(MeterRegistry registry) {
-        register(registry, "gymcrm.trainees.total", "Registered trainees", "select count(t) from Trainee t");
-        register(registry, "gymcrm.trainers.total", "Registered trainers", "select count(t) from Trainer t");
-        register(registry, "gymcrm.trainings.total", "Stored trainings", "select count(t) from Training t");
+        register(registry, "gymcrm.trainees", "Registered trainees", "select count(t) from Trainee t");
+        register(registry, "gymcrm.trainers", "Registered trainers", "select count(t) from Trainer t");
+        register(registry, "gymcrm.trainings", "Stored trainings", "select count(t) from Training t");
         register(registry, "gymcrm.users.active", "Active users",
                 "select count(u) from User u where u.isActive = true");
     }
@@ -36,8 +37,8 @@ public class GymInventoryMetrics {
     }
 
     private void register(MeterRegistry registry, String name, String description, String jpql) {
-        // strongReference(true): sin ello Micrometer guarda solo una referencia débil a la lambda
-        // y el GC podría eliminarla, dejando el gauge en NaN.
+        // strongReference(true): without this, Micrometer holds only a weak reference to the lambda
+        // and GC could collect it, leaving the gauge at NaN.
         Gauge.builder(name, () -> count(jpql))
                 .description(description)
                 .strongReference(true)

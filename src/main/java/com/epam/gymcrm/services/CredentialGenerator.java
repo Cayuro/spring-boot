@@ -43,7 +43,7 @@ public class CredentialGenerator {
             serial++;
         }
 
-        LOGGER.debug("Generated unique username: {}", userName, serial);
+        LOGGER.debug("Generated unique username: {}", userName);
         return userName;
     }
 

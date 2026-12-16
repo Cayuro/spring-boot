@@ -25,8 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Test de DAO contra H2 real. @Transactional en la clase: cada test corre dentro de una
- * transaccion que se deshace al terminar, asi que los tests no se contaminan entre si.
+ * DAO tests against real H2. @Transactional on the class ensures each test runs in a
+ * transaction that rolls back on completion so tests do not interfere with each other.
  */
 @SpringBootTest
 @ActiveProfiles("test")
@@ -96,7 +96,7 @@ class TraineeDaoTest {
         Trainee trainee = TestData.trainee("Dao", "Update", "dao.update");
         traineeDao.createTrainee(trainee);
         em.flush();
-        em.clear(); // olvida la entidad en memoria: lo siguiente se lee de la BD
+        em.clear(); // detach entity from persistence context so the next read hits the DB
 
         Trainee loaded = traineeDao.findById(trainee.getId()).orElseThrow();
         loaded.setAddress("Calle 10");
@@ -109,12 +109,13 @@ class TraineeDaoTest {
 
     @Test
     void updateTrainee_withoutIdOrUnknownId_throws() {
-        assertThrows(IllegalArgumentException.class,
+        assertThrows(org.springframework.dao.InvalidDataAccessApiUsageException.class,
                 () -> traineeDao.updateTrainee(TestData.trainee("Dao", "NoId", "dao.noid")));
 
         Trainee unknown = TestData.trainee("Dao", "Unknown", "dao.unknown");
         ReflectionTestUtils.setField(unknown, "id", -5L);
-        assertThrows(IllegalArgumentException.class, () -> traineeDao.updateTrainee(unknown));
+        assertThrows(org.springframework.dao.InvalidDataAccessApiUsageException.class,
+                () -> traineeDao.updateTrainee(unknown));
     }
 
     @Test
@@ -125,7 +126,7 @@ class TraineeDaoTest {
         trainerDao.create(trainer);
         Training training = TestData.training(trainee, trainer, strength, "Basics", LocalDate.of(2026, 1, 10), 60);
         trainingDao.create(training);
-        // flush + clear: asi Trainee.trainings se carga de verdad desde la BD y el cascade lo ve
+        // flush + clear so Trainee.trainings is loaded from the DB and cascade sees it
         em.flush();
         em.clear();
         Long traineeId = trainee.getId();
